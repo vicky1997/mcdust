@@ -123,7 +123,7 @@ class Disk_func:
         return pg
 
     def dlogP(self,rdis, zdis, p, q, sigmag0, t0):
-        """Function to calculate the pressure gratient at a
+        """Function to calculate the pressure gradient at a
         given radial location and vertical height
 
         Args:
@@ -140,7 +140,7 @@ class Disk_func:
         x = rdis
         z = zdis
         Deltar = 1.e4
-        dlogPg = 0.5 * x * (self.pressure(x+Deltar, z,p,q,sigmag0,t0) - self.pressure(x-Deltar,z,p,q,sigmag0,t0)) / pressure(x,z,p,q,sigmag0,t0) / Deltar
+        dlogPg = 0.5 * x * (self.pressure(x+Deltar, z,p,q,sigmag0,t0) - self.pressure(x-Deltar,z,p,q,sigmag0,t0)) / self.pressure(x,z,p,q,sigmag0,t0) / Deltar
         return dlogPg
  
 
@@ -228,13 +228,13 @@ class Diskbuild():
                 
                 Pg2 = diskfunc.pressure(rdis+1,zdis,p,q,sigmag0,t0)
                 Pg1 = diskfunc.pressure(rdis-1,zdis,p,q,sigmag0,t0)
-                vn[j,i] = 0.25 * (Pg2-Pg1) / dens[j,i] / omega[i]
+                vn[j,i] = 0.25 * (Pg2-Pg1) / self.rhog[j,i] / self.omegaK[i]
         return vn
     def calc_growthbarriers(self):
         """Function to calculate growth barriers
         """        
         tgrowth = 1/self.dtg/self.omegaK[:]
-        self.Stfrag[:]  = self.vfrag**2/self.alpha/self.cs[:]**2
+        self.Stfrag[:]  = (1./3.) * self.vfrag**2/self.alpha/self.cs[:]**2
         gamma = 11/4
         self.Stdf[:] = self.vfrag*self.rcents[:]*self.omegaK[:]/self.cs[:]**2/0.5/gamma
         self.Stdrift[:] = self.dtg*(self.rcents[:]*self.omegaK[:])**2/self.cs[:]**2/gamma
