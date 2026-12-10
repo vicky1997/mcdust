@@ -98,7 +98,7 @@ module advection
 
       Ldiff = sqrt(2. * dtime * diffcoefgas(particle%rdis)  / (1. + particle%stnr**2))
       call random_number(rand)
-      dz = Ldiff/(sqrt(2.*log(2.))) * sqrt(-2.*log(rand(1))) * cos(2.*pi*rand(2))
+      dz = Ldiff * sqrt(-2.*log(rand(1))) * cos(2.*pi*rand(2))
       vD1 = dz / dtime
       vD2 = (diffcoefgas(particle%rdis) / (1. + particle%stnr**2) / densg(particle%rdis,particle%zdis, realtime)) * &
          ddensgdz(particle%rdis,particle%zdis, realtime)
@@ -117,21 +117,28 @@ module advection
       real                                            :: Ldiff
       real, dimension(2)                              :: rand
       real                                            :: dr
-      real                                            :: vD1, vD2
+      real                                            :: vD1, vD2, vD3, vD4
+      real                                            :: deltar=1.e-4*AU
 
 
       Ldiff = sqrt(2. * dtime * diffcoefgas(particle%rdis) / (1. + particle%stnr**2))
       call random_number(rand)
-      dr = Ldiff/(sqrt(2.*log(2.))) * sqrt(-2.*log(rand(1))) * cos(2.*pi*rand(2))
+      dr = Ldiff * sqrt(-2.*log(rand(1))) * cos(2.*pi*rand(2))
+
       vD1 = dr / dtime
       vD2 = (diffcoefgas(particle%rdis) / (1. + particle%stnr**2) / densg(particle%rdis,particle%zdis, realtime)) * &
-         (ddensgdr(particle%rdis,particle%zdis, realtime))
-      velr = vr + vD1 + vD2
+            (ddensgdr(particle%rdis,particle%zdis, realtime))
+      vD3 = (diffcoefgas(particle%rdis+deltar, particle%zdis, realtime) - &
+            & diffcoefgas(particle%rdis-deltar, particle%zdis, realtime))/(2.*deltar)/ &
+            & (1. + particle%stnr**2)
+      vD4 = diffcoefgas(particle%rdis, particle%zdis, realtime) / (1. + particle%stnr**2)/particle%rdis
 
+      velr = vr + vD2 + vD3 + vD1 + vD4
 
       return
    end subroutine vel_rad
 #endif
+
     ! vertical redistribution of particles to a theoretical Gaussian profile
    subroutine vertical_redistr(particle, realtime)
       implicit none
