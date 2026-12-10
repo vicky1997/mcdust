@@ -133,7 +133,8 @@ module advection
             & (1. + particle%stnr**2)
       vD4 = diffcoefgas(particle%rdis, particle%zdis, realtime) / (1. + particle%stnr**2)/particle%rdis
 
-      velr = vr + vD2 + vD3 + vD1 + vD4
+      velr = vr + vD1 + vD2 + vD3 + vD4
+      particle%velr = vr + vD2 + vD3 + vD4
 
       return
    end subroutine vel_rad
@@ -210,7 +211,6 @@ module advection
       real, intent(in)                                :: vn
 
       vr = 2. * vn / (particle%stnr + 1./particle%stnr) + vgas(particle%rdis, realtime) / (1. + particle%stnr* particle%stnr)
-      particle%velr = vr
 
       return
    end subroutine vel_rd
