@@ -128,10 +128,10 @@ module advection
       vD1 = dr / dtime
       vD2 = (diffcoefgas(particle%rdis) / (1. + particle%stnr**2) / densg(particle%rdis,particle%zdis, realtime)) * &
             (ddensgdr(particle%rdis,particle%zdis, realtime))
-      vD3 = (diffcoefgas(particle%rdis+deltar, particle%zdis, realtime) - &
-            & diffcoefgas(particle%rdis-deltar, particle%zdis, realtime))/(2.*deltar)/ &
+      vD3 = (diffcoefgas(particle%rdis+deltar) - &
+            & diffcoefgas(particle%rdis-deltar))/(2.*deltar)/ &
             & (1. + particle%stnr**2)
-      vD4 = diffcoefgas(particle%rdis, particle%zdis, realtime) / (1. + particle%stnr**2)/particle%rdis
+      vD4 = diffcoefgas(particle%rdis) / (1. + particle%stnr**2)/particle%rdis
 
       velr = vr + vD1 + vD2 + vD3 + vD4
       particle%velr = vr + vD2 + vD3 + vD4
